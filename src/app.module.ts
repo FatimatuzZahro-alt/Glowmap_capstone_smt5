@@ -7,6 +7,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { IngredientsModule } from './ingredients/ingredients.module.js';
 import { ProductsModule } from './product/product.module.js';
+import { SkinCheckModule } from './skin_check/skin_check.module.js';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { ProductsModule } from './product/product.module.js';
     ProfilesModule,
     IngredientsModule,
     ProductsModule,
+    SkinCheckModule,
   ],
   controllers: [AppController],
   providers: [AppService],
