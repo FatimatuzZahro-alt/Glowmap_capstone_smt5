@@ -43,7 +43,7 @@ console.log('pg.Pool type:', typeof pg.Pool, '| keys:', Object.keys(pg).slice(0,
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         type: 'postgres',
-        driver: 'pg',
+        driver: pg,
         host: config.get<string>('DB_HOST'),
         port: config.get<number>('DB_PORT'),
         username: config.get<string>('DB_USERNAME'),
