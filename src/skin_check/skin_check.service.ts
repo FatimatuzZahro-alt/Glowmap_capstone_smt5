@@ -213,7 +213,7 @@ export class SkinCheckService {
         // mengandung bahan alergen (walau bukan bahan terpilih) ikut tersaring
         const products = await this.productRepo.find({
             where: { id: In(productIds) },
-            relations: { productIngredients: { ingredient: true } },
+            relations: { brand: true, category: true, productIngredients: { ingredient: true } },
         });
 
         return products
@@ -221,8 +221,10 @@ export class SkinCheckService {
                 !p.productIngredients.some((pi) => this.ruleEngine.removalReason(pi.ingredient, q)),
             )
             .map((p) => ({
-                id: p.id, name: p.name, brand: p.brand ?? '',
-                imageUrl: p.imageUrl ?? null, category: p.category,
+                id: p.id, name: p.name,
+                brand: p.brand.name, // sebelumnya p.brand (teks)
+                imageUrl: p.imageUrl ?? null,
+                category: p.category.name, // sebelumnya p.category (teks)
             }));
     }
 

@@ -15,6 +15,8 @@ import { MlModule } from './ml/ml.module.js';
 import { RuleEngineModule } from './rule-engine/rule-engine.module.js';
 import { RoutinesModule } from './routines/routines.module.js';
 import { ProductCheckModule } from './product_check/product_check.module.js';
+import { BrandsModule } from './brands/brands.module.js';
+import { CategoriesProductModule } from './categories_product/categories_product.module.js';
 
 const require = createRequire(import.meta.url);
 const pg = require('pg');
@@ -64,6 +66,8 @@ console.log('pg.Pool type:', typeof pg.Pool, '| keys:', Object.keys(pg).slice(0,
     RuleEngineModule,
     RoutinesModule,
     ProductCheckModule,
+    BrandsModule,
+    CategoriesProductModule,
   ],
   controllers: [AppController],
   providers: [AppService],

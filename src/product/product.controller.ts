@@ -10,11 +10,13 @@ export class ProductsController {
 
     // GET /products, ?category=serum, atau ?ingredientId=<uuid>
     @Get()
-    getAllProducts(
-        @Query('category') category?: string,
-        @Query('ingredientId', new ParseUUIDPipe({ optional: true })) ingredientId?: string,
+    findAll(
+        @Query('search') search?: string,
+        // optional: true = boleh tidak dikirim, tapi kalau dikirim harus UUID
+        @Query('brandId', new ParseUUIDPipe({ optional: true })) brandId?: string,
+        @Query('categoryId', new ParseUUIDPipe({ optional: true })) categoryId?: string,
     ) {
-        return this.productService.findAll(category, ingredientId);
+        return this.productService.findAll(search, brandId, categoryId);
     }
 
     @Get(':id')
