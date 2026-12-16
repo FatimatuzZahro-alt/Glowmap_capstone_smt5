@@ -18,6 +18,7 @@ import { ProductCheckModule } from './product_check/product_check.module.js';
 
 const require = createRequire(import.meta.url);
 const pg = require('pg');
+console.log('pg.Pool type:', typeof pg.Pool, '| keys:', Object.keys(pg).slice(0, 8));
 
 @Module({
   imports: [
