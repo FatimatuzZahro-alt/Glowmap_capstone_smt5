@@ -1,0 +1,7 @@
+[
+    { "name": "Sabun Cuci Muka", "slug": "cleanser" },
+    { "name": "Toner", "slug": "toner" },
+    { "name": "Serum", "slug": "serum" },
+    { "name": "Pelembap", "slug": "moisturizer" },
+    { "name": "Sunscreen", "slug": "sunscreen" }
+]

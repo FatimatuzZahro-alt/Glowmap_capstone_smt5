@@ -1,92 +1,77 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+    Injectable, NotFoundException, BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, Repository } from 'typeorm';
+import {
+    Repository, DataSource, EntityManager, ILike, In, FindOptionsWhere,
+} from 'typeorm';
 import { Product } from './entity/entity-product.js';
 import { ProductIngredient } from './entity/entity-product-ingredients.js';
 import { Ingredient } from '../ingredients/entity/entity-ingredients.js';
-import { CreateProductDto, PRODUCT_CATEGORIES } from './dto/create-product.js';
+import { Brand } from '../brands/entity/entity-brands.js';
+import { Category } from '../categories_product/entity/entity_categories.js';
+import { CreateProductDto } from './dto/create-product.js';
+import { UpdateProductDto } from './dto/update-product.js';
 
 @Injectable()
 export class ProductsService {
+    delete(id: string) {
+        throw new Error('Method not implemented.');
+    }
     constructor(
         @InjectRepository(Product)
-        private readonly productRepository: Repository<Product>,
-        @InjectRepository(Ingredient)
-        private readonly ingredientRepository: Repository<Ingredient>,
+        private readonly productRepo: Repository<Product>,
         private readonly dataSource: DataSource,
     ) {}
 
-    // mengubah bentuk data: productIngredients (tabel penghubung) diganti
-    // daftar "ingredients" langsung, supaya response lebih mudah dibaca
+    // pastikan brand dan kategori yang dipilih benar-benar ada,
+    // supaya pesan errornya jelas (400), bukan error database
+    private async assertBrandAndCategory(
+        manager: EntityManager, brandId?: string, categoryId?: string,
+    ) {
+        if (brandId && !(await manager.exists(Brand, { where: { id: brandId } }))) {
+            throw new BadRequestException('Brand tidak ditemukan');
+        }
+        if (categoryId && !(await manager.exists(Category, { where: { id: categoryId } }))) {
+            throw new BadRequestException('Kategori tidak ditemukan');
+        }
+    }
+
+    // hilangkan duplikat, lalu pastikan semua id bahan benar-benar ada
+    private async validateIngredientIds(manager: EntityManager, ids: string[]) {
+        const unique = [...new Set(ids)];
+        if (unique.length === 0) return unique;
+
+        const found = await manager.count(Ingredient, { where: { id: In(unique) } });
+        if (found !== unique.length) {
+            throw new BadRequestException('Ada bahan yang tidak ditemukan');
+        }
+        return unique;
+    }
+
+    // bentuk response: ingredients berupa array bahan, bukan tabel pivot
     private toResponse(product: Product) {
         const { productIngredients, ...rest } = product;
-        return { ...rest, ingredients: (productIngredients ?? []).map((pi) => pi.ingredient) };
-    }
-
-    // daftar produk, bisa difilter: ?category=serum atau ?ingredientId=<uuid>
-    async findAll(category?: string, ingredientId?: string) {
-        if (category && !PRODUCT_CATEGORIES.includes(category)) {
-            throw new BadRequestException(
-                'Kategori harus salah satu dari: cleanser, toner, serum, moisturizer, sunscreen',
-            );
-        }
-
-        const qb = this.productRepository
-            .createQueryBuilder('p')
-            .leftJoinAndSelect('p.productIngredients', 'pi')
-            .leftJoinAndSelect('pi.ingredient', 'i')
-            .orderBy('p.name', 'ASC');
-
-        if (category) {
-            qb.andWhere('p.category = :category', { category });
-        }
-        if (ingredientId) {
-            // subquery supaya produk yang lolos tetap menampilkan SEMUA bahannya,
-            // bukan hanya bahan yang dicari
-            qb.andWhere(
-                'p.id IN (SELECT product_id FROM product_ingredients WHERE ingredient_id = :ingredientId)',
-                { ingredientId },
-            );
-        }
-
-        const products = await qb.getMany();
-        return products.map((p) => this.toResponse(p));
-    }
-
-    async findOne(id: string) {
-        const product = await this.productRepository.findOne({
-            where: { id },
-            relations: { productIngredients: { ingredient: true } },
-        });
-        if (!product) {
-            throw new NotFoundException('Produk tidak ditemukan');
-        }
-        return this.toResponse(product);
-    }
-
-    // semua id bahan harus ada di tabel ingredients
-    private async ensureIngredientsExist(ids: string[]): Promise<void> {
-        if (ids.length === 0) return;
-        const found = await this.ingredientRepository.count({ where: { id: In(ids) } });
-        if (found !== ids.length) {
-            throw new NotFoundException('Sebagian bahan aktif tidak ditemukan');
-        }
+        return {
+            ...rest,
+            ingredients: (productIngredients ?? []).map((pi) => pi.ingredient),
+        };
     }
 
     async create(dto: CreateProductDto) {
-        // Set menghapus id yang dikirim ganda
-        const ids = [...new Set(dto.ingredientIds ?? [])];
-        await this.ensureIngredientsExist(ids);
+        const { ingredientIds, ...fields } = dto;
 
-        // transaksi: produk dan penghubungnya tersimpan bersama, atau batal bersama
+        // transaksi: kalau salah satu langkah gagal, semuanya dibatalkan
         const productId = await this.dataSource.transaction(async (manager) => {
-            const { ingredientIds, ...data } = dto; // ingredientIds bukan kolom products
-            const product = await manager.save(manager.create(Product, data));
+            await this.assertBrandAndCategory(manager, fields.brandId, fields.categoryId);
+            const ids = await this.validateIngredientIds(manager, ingredientIds ?? []);
+
+            const product = await manager.save(manager.create(Product, fields));
+
             if (ids.length > 0) {
-                await manager.save(
-                    ids.map((id) =>
-                        manager.create(ProductIngredient, { productId: product.id, ingredientId: id }),
-                    ),
+                await manager.insert(
+                    ProductIngredient,
+                    ids.map((ingredientId) => ({ productId: product.id, ingredientId })),
                 );
             }
             return product.id;
@@ -95,28 +80,53 @@ export class ProductsService {
         return this.findOne(productId);
     }
 
-    // ingredientIds tidak dikirim = bahan produk tidak diubah.
-    // ingredientIds dikirim = daftar bahan lama diganti seluruhnya
-    async update(id: string, dto: CreateProductDto) {
-        const existing = await this.productRepository.findOneBy({ id });
-        if (!existing) {
-            throw new NotFoundException('Produk tidak ditemukan');
-        }
+    // filter: search nama, brandId, categoryId. Daftar membawa brand dan kategori
+    findAll(search?: string, brandId?: string, categoryId?: string) {
+        const where: FindOptionsWhere<Product> = {};
+        if (search) where.name = ILike(`%${search}%`);
+        if (brandId) where.brandId = brandId;
+        if (categoryId) where.categoryId = categoryId;
 
-        const ids = dto.ingredientIds ? [...new Set(dto.ingredientIds)] : undefined;
-        if (ids) await this.ensureIngredientsExist(ids);
+        return this.productRepo.find({
+            where,
+            relations: { brand: true, category: true },
+            order: { name: 'ASC' },
+        });
+    }
+
+    async findOne(id: string) {
+        const product = await this.productRepo.findOne({
+            where: { id },
+            relations: {
+                brand: true,
+                category: true,
+                productIngredients: { ingredient: true },
+            },
+        });
+        if (!product) throw new NotFoundException('Produk tidak ditemukan');
+        return this.toResponse(product);
+    }
+
+    async update(id: string, dto: UpdateProductDto) {
+        const { ingredientIds, ...fields } = dto;
 
         await this.dataSource.transaction(async (manager) => {
-            const { ingredientIds, ...data } = dto;
-            await manager.save(manager.merge(Product, existing, data));
+            const product = await manager.findOne(Product, { where: { id } });
+            if (!product) throw new NotFoundException('Produk tidak ditemukan');
 
-            if (ids) {
+            await this.assertBrandAndCategory(manager, fields.brandId, fields.categoryId);
+
+            Object.assign(product, fields);
+            await manager.save(product);
+
+            // ingredientIds dikirim = ganti seluruh daftar bahan. Tidak dikirim = biarkan
+            if (ingredientIds !== undefined) {
+                const ids = await this.validateIngredientIds(manager, ingredientIds);
                 await manager.delete(ProductIngredient, { productId: id });
                 if (ids.length > 0) {
-                    await manager.save(
-                        ids.map((ingredientId) =>
-                            manager.create(ProductIngredient, { productId: id, ingredientId }),
-                        ),
+                    await manager.insert(
+                        ProductIngredient,
+                        ids.map((ingredientId) => ({ productId: id, ingredientId })),
                     );
                 }
             }
@@ -125,10 +135,12 @@ export class ProductsService {
         return this.findOne(id);
     }
 
-    async delete(id: string): Promise<{ message: string; deletedId: string }> {
-        await this.findOne(id);
-        // baris di product_ingredients ikut terhapus (onDelete CASCADE)
-        await this.productRepository.delete(id);
-        return { message: 'Produk berhasil dihapus', deletedId: id };
+    async remove(id: string) {
+        // baris pivot ikut terhapus lewat onDelete: 'CASCADE' di entity ProductIngredient
+        const result = await this.productRepo.delete(id);
+        if (result.affected === 0) {
+            throw new NotFoundException('Produk tidak ditemukan');
+        }
+        return { message: 'Produk berhasil dihapus' };
     }
 }
