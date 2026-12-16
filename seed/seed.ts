@@ -1,8 +1,8 @@
 import { NestFactory } from '@nestjs/core';
 import { readFile } from 'node:fs/promises';
-import { AppModule } from '../app.module';
-import { IngredientsService } from '../ingredients/ingredients.service.js';
-import { CategoriesService } from '../categories/categories.service.js';
+import { AppModule } from '../src/app.module.js';
+import { IngredientsService } from '../src/ingredients/ingredients.service.js';
+import { CategoriesService } from '../src/categories_product/categories_product.service.js';
 
 async function bootstrap() {
     const app = await NestFactory.createApplicationContext(AppModule);
