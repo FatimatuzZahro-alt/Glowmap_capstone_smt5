@@ -1,0 +1,26 @@
+[
+    {
+        "name": "Niacinamide",
+        "benefit": "Membantu mengontrol minyak dan meratakan warna kulit",
+        "isAllergen": false,
+        "aliases": ["Nicotinamide", "Vitamin B3"]
+    },
+    {
+        "name": "Salicylic Acid",
+        "benefit": "Membersihkan pori dan membantu mengatasi jerawat",
+        "isAllergen": false,
+        "aliases": ["BHA", "Beta Hydroxy Acid"]
+    },
+    {
+        "name": "Fragrance",
+        "benefit": "Pewangi",
+        "isAllergen": true,
+        "aliases": ["Parfum", "Perfume"]
+    },
+    {
+        "name": "Alcohol Denat",
+        "benefit": "Pelarut dan pengencang tekstur produk",
+        "isAllergen": true,
+        "aliases": ["Alcohol Denat.", "SD Alcohol", "Ethanol"]
+    }
+]

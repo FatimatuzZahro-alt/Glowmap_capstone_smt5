@@ -9,6 +9,11 @@ import { ProfilesModule } from './profile/profile.module.js';
 import { IngredientsModule } from './ingredients/ingredients.module.js';
 import { ProductsModule } from './product/product.module.js';
 import { SkinCheckModule } from './skin_check/skin_check.module.js';
+import { StorageModule } from './storage/storage.module.js';
+import { MlModule } from './ml/ml.module.js';
+import { RuleEngineModule } from './rule-engine/rule-engine.module.js';
+import { RoutinesModule } from './routines/routines.module.js';
+import { ProductCheckModule } from './product_check/product_check.module.js';
 
 @Module({
   imports: [
@@ -48,6 +53,11 @@ import { SkinCheckModule } from './skin_check/skin_check.module.js';
     IngredientsModule,
     ProductsModule,
     SkinCheckModule,
+    StorageModule,
+    MlModule,
+    RuleEngineModule,
+    RoutinesModule,
+    ProductCheckModule,
   ],
   controllers: [AppController],
   providers: [AppService],

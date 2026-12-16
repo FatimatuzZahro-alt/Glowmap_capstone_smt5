@@ -1,7 +1,7 @@
 import { Entity, Column, PrimaryGeneratedColumn, Index, JoinColumn, ManyToOne, UpdateDateColumn, CreateDateColumn} from 'typeorm';
 import { Profile } from '../../profile/entity/entity_profile.js';
 import type { Relation } from 'typeorm';
-import type { processStatus as ProcessStatus, Questionnaire, SkinType } from '../skin-check.constants.js';
+import type { processStatus as ProcessStatus, Questionnaire, SkinType, Recommendation} from '../skin-check.constants.js';
 
 @Entity('skin_checks')
 export class SkinCheck {
@@ -37,7 +37,7 @@ export class SkinCheck {
 
     //hasil rule engine (bahan aktif, peringatan) 
     @Column({ type: 'jsonb', nullable: true })
-    recommendation: Record<string, unknown> | null;
+    recommendation: Recommendation | null;
 
     @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;   

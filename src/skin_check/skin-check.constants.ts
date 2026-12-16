@@ -1,4 +1,4 @@
-//disini apa aja yang ada di kuisioner
+//Mendefinisikan bentuk data rekomendasi yang disimpan di kolom jsonb
 
 export const AGE_RANGES = ['14-18', '19-24', '25-36', '37-45', '45+'] as const;
 
@@ -31,4 +31,28 @@ export interface Questionnaire {
     pregnant: boolean;
     breastfeeding: boolean;
     allergies: Allergy[];   
+}
+
+// alasan sebuah bahan dibuang oleh Rule Engine
+export type RemovedReason = 'allergy' | 'pregnancy' | 'breastfeeding';
+
+export interface RemovedIngredient {
+    name: string;
+    reason: RemovedReason;
+}
+
+export interface RecommendationWarning {
+    type: 'allergy' | 'pregnancy' | 'breastfeeding';
+    message: string;
+}
+
+// bentuk isi kolom jsonb "recommendation" di tabel skin_checks
+export interface Recommendation {
+    heroIngredients: { id: string; name: string; benefit: string | null }[];
+    removedIngredients: RemovedIngredient[];
+    warnings: RecommendationWarning[];
+    products: {
+        id: string; name: string; brand: string;
+        imageUrl: string | null; category: string;
+    }[];
 }

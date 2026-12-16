@@ -8,5 +8,6 @@ import { ProfilesService } from './profile.service.js';
   imports: [TypeOrmModule.forFeature([Profile])],
   controllers: [ProfilesController],
   providers: [ProfilesService],
+  exports: [ProfilesService]
 })
 export class ProfilesModule {}
