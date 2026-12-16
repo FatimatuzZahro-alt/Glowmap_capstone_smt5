@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import Joi from 'joi';
-import pg from 'pg';
+import { createRequire } from 'node:module';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
@@ -15,6 +15,9 @@ import { MlModule } from './ml/ml.module.js';
 import { RuleEngineModule } from './rule-engine/rule-engine.module.js';
 import { RoutinesModule } from './routines/routines.module.js';
 import { ProductCheckModule } from './product_check/product_check.module.js';
+
+const require = createRequire(import.meta.url);
+const pg = require('pg');
 
 @Module({
   imports: [
