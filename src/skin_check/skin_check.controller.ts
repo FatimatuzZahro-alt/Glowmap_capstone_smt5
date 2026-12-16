@@ -1,38 +1,62 @@
-import { Controller, Post, Put, Req, Body, Param, ParseUUIDPipe, Get, Delete } from '@nestjs/common';
-import { CreateSkinCheckDto } from './dto/create-skin-check.dto.js';
+import {
+    Controller, Get, Post, Put, Delete, Body, Param, ParseUUIDPipe,
+    UseInterceptors, UploadedFile, ParseFilePipe,
+    MaxFileSizeValidator, FileTypeValidator,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { SkinCheckService } from './skin_check.service.js';
 import { QuestionnaireDto } from './dto/quisioner.dto.js';
+import { CurrentUserId } from '../auth/current-user-id.decorator.js';
 
 @Controller('skin-check')
 export class SkinCheckController {
     constructor(private readonly skinCheckService: SkinCheckService) {}
 
-        @Post()
-        create(@Req() req: any, @Body() dto: CreateSkinCheckDto) {
-            return this.skinCheckService.create(req.user.sub, dto);
+    // Terima foto. "photo" = nama key di form-data yang dikirim Flutter/Postman
+    @Post()
+    @UseInterceptors(FileInterceptor('photo'))
+    create(
+        @CurrentUserId() userId: string,
+        @UploadedFile(
+            new ParseFilePipe({
+                validators: [
+                    new MaxFileSizeValidator({ maxSize: 5 * 1024 * 1024 }), // maksimal 5 MB
+                    new FileTypeValidator({ fileType: /^image\/(jpeg|png)$/ }), // JPEG/PNG saja
+                ],
+            }),
+        )
+        photo: Express.Multer.File,
+    ) {
+        return this.skinCheckService.create(userId, photo);
     }
 
     @Put(':id/questionnaire')
     submitQuestionnaire(
-        @Req() req: any,
+        @CurrentUserId() userId: string,
         @Param('id', ParseUUIDPipe) id: string,
         @Body() dto: QuestionnaireDto,
     ) {
-        return this.skinCheckService.submitQuestionnaire(req.user.sub, id, dto);
+        return this.skinCheckService.submitQuestionnaire(userId, id, dto);
     }
 
     @Get()
-    findAll(@Req() req: any) {
-        return this.skinCheckService.findAll(req.user.sub);
+    findAll(@CurrentUserId() userId: string) {
+        return this.skinCheckService.findAll(userId);
+    }
+
+    // harus di atas @Get(':id') supaya "result" tidak dianggap sebagai id
+    @Get(':id/result')
+    getResult(@CurrentUserId() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+        return this.skinCheckService.getResult(userId, id);
     }
 
     @Get(':id')
-    findOne(@Req() req: any, @Param('id', ParseUUIDPipe) id: string) {
-        return this.skinCheckService.findOne(req.user.sub, id);
+    findOne(@CurrentUserId() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+        return this.skinCheckService.findOne(userId, id);
     }
 
     @Delete(':id')
-    remove(@Req() req: any, @Param('id', ParseUUIDPipe) id: string) {
-        return this.skinCheckService.remove(req.user.sub, id);
+    remove(@CurrentUserId() userId: string, @Param('id', ParseUUIDPipe) id: string) {
+        return this.skinCheckService.remove(userId, id);
     }
 }

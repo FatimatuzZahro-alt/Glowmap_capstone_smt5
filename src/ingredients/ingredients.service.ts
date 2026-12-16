@@ -10,6 +10,7 @@ import { INGREDIENT_SEED } from './ingredients.seed.js';
 @Injectable()
 export class IngredientsService implements OnModuleInit {
     private readonly logger = new Logger(IngredientsService.name);
+    ingredientRepo: any;
 
     constructor(
         @InjectRepository(Ingredient)
@@ -62,6 +63,12 @@ export class IngredientsService implements OnModuleInit {
         } catch (error) {
             this.handleError(error);
         }
+    }
+
+    // insert bahan baru, atau perbarui kalau name sudah ada (aman dijalankan berulang)
+    async upsertMany(items: CreateIngredientDto[]) {
+        await this.ingredientRepo.upsert(items, ['name']);
+        return items.length;
     }
 
     async update(id: string, dto: CreateIngredientDto): Promise<Ingredient> {
