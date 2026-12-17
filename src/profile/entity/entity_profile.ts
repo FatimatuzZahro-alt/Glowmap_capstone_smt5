@@ -20,7 +20,7 @@ export class Profile {
     user: Relation<User>;
 
     //tombol "Aktifkan pengingat skincare"
-    @Column({ type: 'boolean', name: 'reminder_enables', default: false })
+    @Column({ type: 'boolean', name: 'reminder_enabled', default: false })
     reminderEnables: boolean;
 
     @CreateDateColumn({ name: 'created_at' })
@@ -28,4 +28,5 @@ export class Profile {
 
     @UpdateDateColumn({ name: 'updated_at' })
     updatedAt: Date;
+    reminderEnabled: boolean;
 }

@@ -33,7 +33,7 @@ export class ProfilesService {
     // tombol "Aktifkan Pengingat Skincare" (On/Off)
     async setReminder(userId: string, dto: UpdateReminderDto): Promise<Profile> {
         const profile = await this.getOrCreate(userId);
-        profile.reminderEnables = dto.enabled;
+        profile.reminderEnabled = dto.enabled;
         return await this.profileRepository.save(profile);
     }
 }

@@ -17,6 +17,7 @@ import { RoutinesModule } from './routines/routines.module.js';
 import { ProductCheckModule } from './product_check/product_check.module.js';
 import { BrandsModule } from './brands/brands.module.js';
 import { CategoriesProductModule } from './categories_product/categories_product.module.js';
+import { CustomersModule } from './customers/customers.module.js';
 
 const require = createRequire(import.meta.url);
 const pg = require('pg');
@@ -68,6 +69,7 @@ console.log('pg.Pool type:', typeof pg.Pool, '| keys:', Object.keys(pg).slice(0,
     ProductCheckModule,
     BrandsModule,
     CategoriesProductModule,
+    CustomersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
