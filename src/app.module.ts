@@ -18,6 +18,9 @@ import { ProductCheckModule } from './product_check/product_check.module.js';
 import { BrandsModule } from './brands/brands.module.js';
 import { CategoriesProductModule } from './categories_product/categories_product.module.js';
 import { CustomersModule } from './customers/customers.module.js';
+import { RoleModule } from './role/role.module.js';
+import { PermissionsModule } from './permissions/permissions.module.js';
+import { CommonModule } from './common/common.module.js';
 
 const require = createRequire(import.meta.url);
 const pg = require('pg');
@@ -70,6 +73,9 @@ console.log('pg.Pool type:', typeof pg.Pool, '| keys:', Object.keys(pg).slice(0,
     BrandsModule,
     CategoriesProductModule,
     CustomersModule,
+    RoleModule,
+    PermissionsModule,
+    CommonModule,
   ],
   controllers: [AppController],
   providers: [AppService],

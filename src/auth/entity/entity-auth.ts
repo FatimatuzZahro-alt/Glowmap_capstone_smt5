@@ -1,6 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToOne, CreateDateColumn, OneToMany } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { Profile } from '../../profile/entity/entity_profile.js';
+import { UserRole } from '../../role/entity/UserRole-entity.js';
 
 @Entity('users')
 export class User {
@@ -31,4 +32,7 @@ export class User {
 
     @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;
+
+    @OneToMany(() => UserRole, (userRole) => userRole.user)
+    roles: Relation<UserRole[]>;
 }
