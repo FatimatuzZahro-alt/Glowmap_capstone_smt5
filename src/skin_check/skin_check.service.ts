@@ -21,6 +21,9 @@ const DISCLAIMER =
 
 @Injectable()
 export class SkinCheckService {
+    findAllUsers() {
+        throw new Error('Method not implemented.');
+    }
     private readonly logger = new Logger(SkinCheckService.name);
 
     constructor(

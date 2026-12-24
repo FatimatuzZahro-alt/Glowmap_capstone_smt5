@@ -8,11 +8,13 @@ import { Profile } from '../profile/entity/entity_profile.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
+import { Role } from '../role/entity/role-entity.js';
+import { UserRole } from '../role/entity/UserRole-entity.js'
 
 @Module({
   imports: [
     // Profile didaftarkan karena register membuat profil lewat transaksi
-    TypeOrmModule.forFeature([User, Profile]),
+    TypeOrmModule.forFeature([User, Profile, Role, UserRole]),
     // kunci rahasia dan masa berlaku token diambil dari .env
     JwtModule.registerAsync({
       global: true,

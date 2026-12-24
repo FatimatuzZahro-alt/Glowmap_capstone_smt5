@@ -48,6 +48,7 @@ export const SEED_PERMISSIONS: SeedPermissionDefinition[] = [
         name: 'skin_check.view',
         description: 'Melihat semua pengecekan kulit milik semua user',
     },
+    { name: 'skin_check.delete.own', description: 'menghapus riwayat cek kulit'},
 
     // Profil (profile)
     {
@@ -59,10 +60,16 @@ export const SEED_PERMISSIONS: SeedPermissionDefinition[] = [
         description: 'Memperbarui profil milik sendiri (ABAC)',
     },
 
-    // SEED_PERMISSIONS
+    // ROUTINE
     {
     name: 'routine.view.own',
     description: 'Melihat rutinitas skincare milik sendiri (ABAC)',
+    },
+
+    //PRODUK CHECK
+    {
+    name: 'product_check.create',
+    description: 'Mengecek keamanan komposisi produk berdasarkan data diri sendiri',
     },
 
     // Administrasi sistem & RBAC
@@ -116,8 +123,10 @@ export const ROLE_PERMISSION_MAP: Record<string, string[]> = {
     'ingredient.view',
     'skin_check.create',
     'skin_check.view.own',
+    'skin_check.delete.own',
     'profile.view.own',
     'profile.edit.own',
     'routine.view.own',
+    'product_check.create',
   ],
 };

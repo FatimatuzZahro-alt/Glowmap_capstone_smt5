@@ -21,6 +21,6 @@ export class RolePermission {
         onDelete: 'CASCADE',
     })
 
-    @JoinColumn({ name: 'permission_id' })
+    @JoinColumn({ name: 'permissions_id' })
     permissions: Relation<Permissions>;
 }

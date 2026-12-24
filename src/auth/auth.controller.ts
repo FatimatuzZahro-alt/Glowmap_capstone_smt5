@@ -21,4 +21,11 @@ export class AuthController {
     LoginAuthDto(@Body() dto: LoginAuthDto) {
         return this.authService.login(dto);
     }
+
+    @Public()
+    @HttpCode(HttpStatus.OK)
+    @Post('login/admin')
+    loginAdmin(@Body() dto: LoginAuthDto) {
+        return this.authService.loginAdmin(dto);
+}
 }
