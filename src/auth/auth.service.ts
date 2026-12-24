@@ -1,5 +1,5 @@
 import {
-    BadRequestException, ConflictException, HttpException, HttpStatus,
+    BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus,
     Injectable, UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -10,6 +10,7 @@ import { User } from './entity/entity-auth.js';
 import { Profile } from '../profile/entity/entity_profile.js';
 import { RegisterAuthDto } from './dto/register-dto.js';
 import { LoginAuthDto } from './dto/login-dto.js';
+import { Role, UserRole } from '../role/entity/role-entity.js';
 
 const MAX_LOGIN_ATTEMPTS = 5; //kalo gagal login 5 kali bakal keblokir
 const LOCK_MINUTES = 15; //lama keblokir 15 menit
@@ -40,8 +41,13 @@ export class AuthService {
                 );
                 // profil langsung dibuat dan ditautkan ke akun lewat user_id
                 await manager.save(manager.create(Profile, { userId: user.id }));
+
+                const role = await manager.findOneByOrFail(Role, { name: 'customer' });
+                await manager.save(manager.create(UserRole, { userId: user.id, roleId: role.id }));
+                
                 // password tidak ikut dikembalikan
                 return { id: user.id, name: user.name, email: user.email };
+                
             });
         } catch (error: any) {
             // 23505 = pelanggaran unique constraint (email sudah ada)
@@ -104,4 +110,18 @@ export class AuthService {
             user: { id: user.id, name: user.name, email: user.email },
         };
     }
+
+    async loginAdmin(dto: LoginAuthDto) {
+    // cek email, password, dan penguncian akun pakai login() yang sudah ada
+    const result = await this.login(dto);
+
+    const isAdmin = await this.dataSource.getRepository(UserRole).exists({
+        where: { userId: result.user.id, role: { name: 'admin', isActive: true } },
+    });
+    if (!isAdmin) {
+        throw new ForbiddenException('Akun ini tidak punya akses admin');
+    }
+
+    return result;
+}
 }

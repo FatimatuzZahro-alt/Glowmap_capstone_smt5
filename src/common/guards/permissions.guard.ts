@@ -41,13 +41,13 @@ export class PermissionsGuard implements CanActivate {
     if (!required?.length) return true;
 
     const { user: currentUser } = context.switchToHttp().getRequest();
-    if (!currentUser?.id) {
+    if (!currentUser?.sub) {
       throw new ForbiddenException('User tidak ditemukan');
     }
 
     // Ambil semua permission user lewat role-nya
     const user = await this.userRepository.findOne({
-      where: { id: currentUser.id },
+      where: { id: currentUser.sub },
       relations: { roles: { role: { permissions: { permissions: true } } } },
     });
 

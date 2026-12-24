@@ -3,8 +3,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Not, IsNull } from 'typeorm';
 import { SkinCheck } from '../skin_check/entity/entity-skin_check.js';
 import { Profile } from '../profile/entity/entity_profile.js';
-import { PERIODS, ROUTINE_TEMPLATE } from './routines.constans.js';
-import type { Period } from './routines.constans.js';
+import {
+    PERIODS,
+    ROUTINE_TEMPLATE,
+    resolveSkinType,
+} from './routines.constans.js';
+import type { Period, RoutineStep } from './routines.constans.js';
 
 @Injectable()
 export class RoutinesService {
@@ -29,18 +33,21 @@ export class RoutinesService {
             throw new NotFoundException('Belum ada Cek Kulit. Lakukan Cek Kulit terlebih dahulu');
         }
 
+        // pilih template sesuai tipe kulit (tipe tidak dikenal -> template default)
+        const skinType = resolveSkinType(latest.skinType);
+
         const periods: readonly Period[] = period ? [period] : PERIODS;
-        const routines: Record<string, unknown[]> = {};
+        const routines: Record<string, RoutineStep[]> = {};
         for (const p of periods) {
             // nomor urut ditambahkan di sini supaya Flutter tinggal menampilkan
-            routines[p] = ROUTINE_TEMPLATE[p].map((step: any, index: number) => ({
+            routines[p] = ROUTINE_TEMPLATE[skinType][p].map((step, index) => ({
                 order: index + 1,
                 ...step,
             }));
         }
 
         return {
-            basedOn: { skinCheckId: latest.id, checkedAt: latest.createdAt },
+            basedOn: { skinCheckId: latest.id, skinType, checkedAt: latest.createdAt },
             routines,
         };
     }
