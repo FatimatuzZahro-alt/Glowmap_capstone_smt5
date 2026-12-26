@@ -6,15 +6,19 @@ import {
     ArrayMaxSize,
     ArrayUnique,
     IsOptional,
-    isArray
+    IsInt,
+    Max,
+    Min,
    
 } from 'class-validator';
-import { ACNE_TYPES, AGE_RANGES, ALLERGIES, COMPLAINTS } from '../skin-check.constants.js';
-import type { AcneType, AgeRange, Allergy, Complaint } from '../skin-check.constants.js';
+import { ACNE_TYPES, ALLERGIES, COMPLAINTS } from '../skin-check.constants.js';
+import type { AcneType, Allergy, Complaint } from '../skin-check.constants.js';
 
 export class QuestionnaireDto {
-    @IsIn(AGE_RANGES, { message: 'Usia har'})
-    ageRange: AgeRange;
+    @IsInt({ message: 'Usia harus berupa angka bulat' })
+    @Min(14, { message: 'Usia minimal 14 tahun' })
+    @Max(100, { message: 'Usia tidak valid' })
+    age: number;
 
     @IsBoolean({ message: 'sensitivitas harus berupa true atau false'})
     sensitive: boolean;
