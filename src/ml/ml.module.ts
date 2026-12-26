@@ -11,7 +11,7 @@ import { HttpMlClient } from './http-ml-clients.js';
             provide: MlClient,
             // ML_API_URL terisi -> pakai layanan Python, kosong -> pakai tiruan
             useFactory: (stub: StubMlClient, http: HttpMlClient) =>
-                process.env.ML_API_URL ? http : stub,
+                process.env.AI_API_URL ? http : stub,
             inject: [StubMlClient, HttpMlClient],
         },
     ],

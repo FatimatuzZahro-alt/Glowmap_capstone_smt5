@@ -24,7 +24,7 @@ export type processStatus = (typeof PROCESS_STATUSES)[number];
 
 //bentuk jawaban kuisioneer yg disimpan di kolom jsonb
 export interface Questionnaire {
-    ageRange: AgeRange;
+    age: number;
     sensitive: boolean;
     complaints: Complaint[];
     acneType: AcneType;

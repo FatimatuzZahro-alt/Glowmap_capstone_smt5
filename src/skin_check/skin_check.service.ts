@@ -82,7 +82,8 @@ export class SkinCheckService {
     // Analisis foto di latar belakang. Gagal = status "failed", bukan crash
     private async analyzePhoto(id: string, photoUrl: string) {
         try {
-            const result = await this.mlClient.analyzePhoto(photoUrl);
+            const signedUrl = await this.storageService.getSignedUrl(photoUrl);
+            const result = await this.mlClient.analyzePhoto(signedUrl);
             await this.skinCheckRepo.update(id, {
                 skinType: result.skinType,
                 acneSeverity: result.acneSeverity,
@@ -110,7 +111,7 @@ export class SkinCheckService {
         }
 
         const questionnaire: Questionnaire = {
-            ageRange: dto.ageRange,
+            age: dto.age,
             sensitive: dto.sensitive,
             complaints: dto.complaints,
             // Bentuk jerawat hanya relevan kalau memilih keluhan Jerawat.
@@ -157,7 +158,7 @@ export class SkinCheckService {
                     .filter(Boolean)
                     .join(' • '),
                 tags: {
-                    usia: q.ageRange,
+                    usia: q.age,
                     fokus: q.complaints.join(', '),
                     sensitif: q.sensitive ? 'Ya' : 'Tidak',
                 },
@@ -237,6 +238,7 @@ export class SkinCheckService {
             where: {
                 profileId: current.profileId,
                 questionnaire: Not(IsNull()),
+                processStatus: 'done',
                 createdAt: LessThan(current.createdAt),
             },
             order: { createdAt: 'DESC' },
@@ -244,8 +246,13 @@ export class SkinCheckService {
         });
         if (!previous) return null;
 
-        // foto lama hanya dikirim di sini (split-screen). Skor: rumus belum ada dari tim
-        return { ...previous, progressScore: null as number | null };
+            return {
+        ...previous,
+        photoUrl: previous.photoUrl
+            ? await this.storageService.getSignedUrl(previous.photoUrl)
+            : null,
+        progressScore: null as number | null,
+    };
     }
 
     // bagian Riwayat 

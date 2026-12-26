@@ -45,4 +45,21 @@ export class StorageService {
         const path = url.slice(index + marker.length);
         await this.client.storage.from(this.bucket).remove([path]);
     }
+
+    // Ubah URL yang tersimpan di database menjadi link sementara
+    async getSignedUrl(url: string, expiresIn = 3600): Promise<string> {
+        const marker = `/${this.bucket}/`;
+        const index = url.indexOf(marker);
+        if (index === -1) return url;
+
+        const path = url.slice(index + marker.length);
+        const { data, error } = await this.client.storage
+            .from(this.bucket)
+            .createSignedUrl(path, expiresIn); // detik, 3600 = 1 jam
+
+        if (error) {
+            throw new InternalServerErrorException('Gagal membuat link foto');
+        }
+        return data.signedUrl;
+    }
 }
