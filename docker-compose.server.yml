@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: glowmap-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"   # diisi dari .env
+      POSTGRES_DB: glowmap
+    ports:
+      - "127.0.0.1:6543:5432"                  # jangan dibuka ke internet
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d glowmap"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: glowmap-api
+    restart: unless-stopped
+    network_mode: host               # localhost di dalam container = VM, jadi localhost:5434 tembus ke database
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
